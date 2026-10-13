@@ -181,15 +181,15 @@ QtObject {
     readonly property bool isSolidBar: barStyle === "solid"
     readonly property bool isFillBar: barStyle === "fill"
 
-    readonly property int barRawHeight: {
-        let v = (barSettings && barSettings.height !== undefined) ? Number(barSettings.height) : 40;
-        if (isNaN(v)) v = 40;
-        return Math.round(Math.max(28, Math.min(48, v)));
-    }
+    readonly property real barRawHeight: Config.barThickness * Config.barScale
+    readonly property int barPixelHeight: Math.round(Scaler.s(barRawHeight))
+    readonly property int barPixelMargin: Math.round(Scaler.s(Config.barMargin))
 
     readonly property real barThicknessRatio: barRawHeight / 40.0
     readonly property int barThickness: Math.round(48 * barThicknessRatio)
-    readonly property int barInset: Math.round(barRawHeight) + (isSolidBar && !barAutohide ? 4 : 0)
+    readonly property int barInset: barPixelHeight + (isSolidBar && !barAutohide ? barPixelMargin : 0)
+
+    readonly property int barHoleThickness: barPixelHeight + (isFillBar ? 0 : barPixelMargin)
 
     function isBarEnabledOnScreen(screen) {
         return Config.isBarEnabledOnScreen(screen);

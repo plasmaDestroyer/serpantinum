@@ -13,6 +13,8 @@ GuideTab {
         "position": "top",
         "width": 100,
         "height": 40,
+        "scale": 1.0,
+        "margin": 4,
         "style": "modular",
         "distinctPills": false,
         "centerByEdges": true,
@@ -38,6 +40,8 @@ GuideTab {
     readonly property var barMonitors: Array.isArray(barSettings.monitors) ? barSettings.monitors.slice() : null
     readonly property real currentBarWidth: barSettings.width !== undefined ? Number(barSettings.width) : 100
     readonly property real currentBarThickness: barSettings.height !== undefined ? Number(barSettings.height) : 40
+    readonly property real currentBarScale: barSettings.scale !== undefined ? Number(barSettings.scale) : 1.0
+    readonly property real currentBarMargin: barSettings.margin !== undefined ? Number(barSettings.margin) : 4
     readonly property string barStyle: {
         let s = barSettings.style;
         if (typeof s === "string") return s;

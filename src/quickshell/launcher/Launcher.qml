@@ -21,7 +21,7 @@ ShellOverlayWindow {
     WlrLayershell.namespace: "qs-applauncher"
     overlayOpen: LauncherController.isVisible
     carveBarHole: true
-    barHoleThickness: SurfaceRegistry.barInset
+    barHoleThickness: SurfaceRegistry.barHoleThickness
     dismissOnOutsideClick: true
     focusTarget: searchInput
     focusRetryInterval: 60
@@ -297,7 +297,7 @@ ShellOverlayWindow {
     readonly property string barStyle: SurfaceRegistry.barStyle
     readonly property string barPosition: SurfaceRegistry.barPosition
     readonly property bool barAutohide: SurfaceRegistry.barAutohide
-    readonly property real barHeight: Math.round(s(SurfaceRegistry.barRawHeight))
+    readonly property real barHeight: SurfaceRegistry.barPixelHeight
     readonly property real barInset: SurfaceRegistry.barInset
 
     readonly property bool isBarAttachable: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar

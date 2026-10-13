@@ -306,7 +306,7 @@ Item {
     property real scGap: (sLenTarget > 0 && cLenTarget > 0) ? gap8 : 0
     property real ceGap: (cLenTarget > 0 && eLenTarget > 0) ? gap8 : 0
 
-    property real distinctEdgePadding: (isSolid && distinctPills) ? (barWindow ? barWindow.s(4) : 4) : 4
+    property real distinctEdgePadding: barWindow ? barWindow.s(4) : 4
     property real fillInset: distinctEdgePadding
 
     property bool centerByEdges: !!barWindow && barWindow.centerByEdges === true && (isVertical || layoutState === "default")
@@ -615,7 +615,7 @@ Item {
                 let firstPos = -1;
                 let lastPos = -1;
                 let lastLen = 0;
-                let groupCross = barWindow ? ((contentWrapper.isSolid && contentWrapper.distinctPills) ? barWindow.barHeight - 6 : barWindow.barHeight) : ((contentWrapper.isSolid && contentWrapper.distinctPills) ? 24 : 30);
+                let groupCross = barWindow ? ((contentWrapper.isSolid && contentWrapper.distinctPills) ? barWindow.barHeight - barWindow.s(6) : barWindow.barHeight) : ((contentWrapper.isSolid && contentWrapper.distinctPills) ? 24 : 30);
                 for (let i = 0; i < groupIds.length; i++) {
                     let id = groupIds[i];
                     let norm = BarModuleRegistry.normalizeId(id);

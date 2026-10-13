@@ -11,7 +11,7 @@ PanelWindow {
     property bool dismissOnOutsideClick: false
     property bool carveBarHole: false
     property bool trackFullscreen: carveBarHole
-    property int barHoleThickness: SurfaceRegistry.barInset
+    property int barHoleThickness: SurfaceRegistry.barHoleThickness
     property bool escapeEnabled: overlayOpen
     property bool mountedReady: false
     property Item focusTarget: null

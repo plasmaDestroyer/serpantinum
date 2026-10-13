@@ -14,7 +14,7 @@ ShellOverlayWindow {
     WlrLayershell.namespace: "qs-dashboard"
     overlayOpen: DashboardController.isVisible
     carveBarHole: true
-    barHoleThickness: SurfaceRegistry.barInset
+    barHoleThickness: SurfaceRegistry.barHoleThickness
     dismissOnOutsideClick: true
     focusTarget: content
     focusRetryInterval: 60
@@ -72,7 +72,7 @@ ShellOverlayWindow {
 
     readonly property string barStyle: SurfaceRegistry.barStyle
     readonly property string barPosition: SurfaceRegistry.barPosition
-    readonly property real barHeight: Math.round(s(SurfaceRegistry.barRawHeight))
+    readonly property real barHeight: SurfaceRegistry.barPixelHeight
     readonly property real barInset: SurfaceRegistry.barInset
 
     readonly property bool isSolid: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar
@@ -80,7 +80,7 @@ ShellOverlayWindow {
 
     readonly property bool isSideBar: SurfaceRegistry.isSideBar
     readonly property real modularGap: isSolid ? 0 : Math.round(s(10))
-    readonly property real edgeOffset: (isBarEffectivelyHidden ? 0 : barInset) + modularGap
+    readonly property real edgeOffset: (isBarEffectivelyHidden ? 0 : barInset + (!isSolid ? SurfaceRegistry.barPixelMargin - Math.round(s(4)) : 0)) + modularGap
 
     readonly property var barSpan: {
         let _rev = SurfaceRegistry.windowsRevision;
@@ -90,7 +90,7 @@ ShellOverlayWindow {
     readonly property bool hasBarSpan: barSpan.valid
     readonly property real spanStart: hasBarSpan ? (isSideBar ? barSpan.minY : barSpan.minX) : 0
     readonly property real spanEnd: hasBarSpan ? (isSideBar ? barSpan.maxY : barSpan.maxX) : (isSideBar ? height : width)
-    readonly property real barEndRadius: Math.min(barStyle === "fill" ? s(12) : ThemeBackend.borderRadius, barHeight / 2)
+    readonly property real barEndRadius: Math.min(barStyle === "fill" ? Math.round(s(12 * Config.barScale)) : ThemeBackend.borderRadius, barHeight / 2)
     readonly property real panelLength: isSideBar ? panel.fullHeight : panel.fullWidth
 
     function fitToBar(pos, len, lo, hi) {

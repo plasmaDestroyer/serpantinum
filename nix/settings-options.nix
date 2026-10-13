@@ -42,6 +42,8 @@ let
     monitors = mkOpt (types.listOf types.str) "Monitor output names on which to display the bar. Null or unset shows the bar on all monitors; an empty list hides it on all monitors.";
     width = mkOpt types.ints.positive "Bar thickness in pixels or percentage.";
     opacity = mkOpt (types.ints.between 0 100) "Bar background opacity, 0-100.";
+    scale = mkOpt types.number "Scale of the whole bar (modules, icons, text), 0.75-1.5 (default 1.0).";
+    margin = mkOpt types.ints.unsigned "Gap between the bar and the screen edges in pixels (default 4).";
     style = mkOpt (types.enum [ "solid" "fill" "modular" ]) "Bar visual style.";
     distinctPills = mkOpt types.bool "Render distinct background pills for bar modules in solid/fill style.";
     centerByEdges = mkOpt types.bool "Keep equal margins on both ends of the bar instead of centering by the middle module.";

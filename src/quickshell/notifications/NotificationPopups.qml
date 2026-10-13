@@ -44,7 +44,7 @@ PanelWindow {
     readonly property bool isBarEffectivelyHidden: barAutohide || isFullscreenActive || !SurfaceRegistry.isBarEnabledOnScreen(popupWindow.screen)
     readonly property string barStyle: SurfaceRegistry.barStyle
     readonly property bool isBarFill: SurfaceRegistry.isFillBar
-    readonly property int barThickness: s(40) + (isBarFill || isBarEffectivelyHidden ? 0 : s(4))
+    readonly property int barThickness: SurfaceRegistry.barPixelHeight + (isBarFill || isBarEffectivelyHidden ? 0 : SurfaceRegistry.barPixelMargin)
 
     property var notifSettings: Config.getSetting("notifications", { "dnd": false, "position": "top right", "horizontalPosition": 95, "verticalPosition": 5 })
     property string position: notifSettings.position !== undefined ? notifSettings.position : "top right"

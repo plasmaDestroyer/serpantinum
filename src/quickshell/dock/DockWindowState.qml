@@ -286,7 +286,7 @@ PanelWindow {
 
     property string barPosition: SurfaceRegistry.barPosition
     property bool barAutohide: SurfaceRegistry.barAutohide
-    property real barHeight: s(SurfaceRegistry.barRawHeight)
+    property real barHeight: SurfaceRegistry.barPixelHeight
     property string barStyle: SurfaceRegistry.barStyle
     readonly property bool isBarSolid: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar
 
@@ -294,7 +294,7 @@ PanelWindow {
 
     readonly property bool isBarEffectivelyHidden: barAutohide || isFullscreenActive || !SurfaceRegistry.isBarEnabledOnScreen(dockWindow.modelData)
     readonly property bool sameSideAsBar: (dockPosition === barPosition) && !isBarEffectivelyHidden
-    readonly property real barMarginOffset: (barStyle !== "fill" && !barAutohide) ? s(4) : 0
+    readonly property real barMarginOffset: (barStyle !== "fill" && !barAutohide) ? SurfaceRegistry.barPixelMargin : 0
     readonly property real barOffset: sameSideAsBar ? (barHeight + barMarginOffset) : 0
 
     readonly property bool isVertical: dockPosition === "left" || dockPosition === "right"

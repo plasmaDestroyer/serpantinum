@@ -116,7 +116,7 @@ PanelWindow {
 
     readonly property bool isFill: SurfaceRegistry.isFillBar
     readonly property bool isSolid: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar
-    readonly property real barHeight: s(SurfaceRegistry.barRawHeight)
+    readonly property real barHeight: SurfaceRegistry.barPixelHeight
 
     property real cornerRadius: {
         let dummy = configRevision;
@@ -292,7 +292,7 @@ PanelWindow {
         return Math.round(y);
     }
 
-    readonly property real barEndRadius: Math.min(isFill ? s(12) : ThemeBackend.borderRadius, barHeight / 2)
+    readonly property real barEndRadius: Math.min(isFill ? Math.round(s(12 * Config.barScale)) : ThemeBackend.borderRadius, barHeight / 2)
     function surfaceRect(item, box) {
         return SurfaceRegistry.itemSurfaceRect(item, box);
     }

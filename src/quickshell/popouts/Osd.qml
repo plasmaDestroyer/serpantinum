@@ -231,7 +231,7 @@ PanelWindow {
     readonly property bool isAttached: attachToBar && isSolid && !isBarEffectivelyHidden && (!isSideBar || !isToggleKind) && (isSideBar ? isVertical : !isVertical)
     readonly property bool isVerticalLayout: isAttached ? isSideBar : isVertical
 
-    readonly property real barHeight: s(SurfaceRegistry.barRawHeight)
+    readonly property real barHeight: SurfaceRegistry.barPixelHeight
     readonly property real cornerRadius: ThemeBackend.borderRadius || s(12)
     readonly property real menuMargin: isAttached ? 0 : s(20)
 

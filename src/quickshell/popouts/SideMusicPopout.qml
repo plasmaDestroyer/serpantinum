@@ -58,7 +58,7 @@ PanelWindow {
 
     readonly property bool isFill: SurfaceRegistry.isFillBar
     readonly property bool isSolid: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar
-    readonly property real barHeight: s(SurfaceRegistry.barRawHeight)
+    readonly property real barHeight: SurfaceRegistry.barPixelHeight
     property real cornerRadius: ThemeBackend.borderRadius || s(12)
     property real menuMargin: isSolid ? 0 : s(8)
 

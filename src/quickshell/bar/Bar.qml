@@ -236,7 +236,7 @@ Scope {
                             let dummy = configRevision;
                             return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.width !== undefined) ? Config.rawSettings.bar.width : 100;
                         }
-                        property real edgePadding: (autohide && !isFill) ? s(4) : 0
+                        property real edgePadding: (autohide && !isFill) ? SurfaceRegistry.barPixelMargin : 0
                         property real effectiveBarWidth: Math.round(isVertical ? barWindowRoot.width : ((barWindowRoot.width - (autohide ? edgePadding * 2 : 0)) * (barWidthPercent / 100.0)))
                         property real horizontalOffset: Math.round(isVertical ? 0 : ((barWindowRoot.width - effectiveBarWidth) / 2))
 
@@ -258,22 +258,15 @@ Scope {
                         property real baseScale: Scaler.baseScale
 
                         function s(val) {
-                            return Math.round(Scaler.s(val));
+                            return Math.round(Scaler.s(val * Config.barScale));
                         }
 
                         readonly property real baseThickness: 40
-                        readonly property real minThickness: 28
-                        readonly property real maxThickness: 48
-                        property real thicknessSetting: {
-                            let dummy = configRevision;
-                            let v = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.height !== undefined) ? Number(Config.rawSettings.bar.height) : baseThickness;
-                            if (isNaN(v)) v = baseThickness;
-                            return Math.max(minThickness, Math.min(maxThickness, v));
-                        }
+                        readonly property real thicknessSetting: Config.barThickness
                         property real contentRatio: thicknessSetting / baseThickness
 
                         function cs(val) {
-                            return Math.round(Scaler.s(val) * contentRatio);
+                            return Math.round(Scaler.s(val * Config.barScale) * contentRatio);
                         }
 
                         property int barHeight: s(thicknessSetting)
@@ -298,10 +291,10 @@ Scope {
                         implicitWidth: barWindowRoot.isVertical ? (barHeight + (isFill ? cornerRadius : edgePadding)) : 0
 
                         margins {
-                            top: isFill ? 0 : (barPosition === "bottom" ? 0 : (autohide ? 0 : s(4)))
-                            bottom: isFill ? 0 : (barPosition === "top" ? 0 : (autohide ? 0 : s(4)))
-                            left: isFill ? 0 : (barPosition === "right" ? 0 : (autohide ? 0 : s(4)))
-                            right: isFill ? 0 : (barPosition === "left" ? 0 : (autohide ? 0 : s(4)))
+                            top: isFill ? 0 : (barPosition === "bottom" ? 0 : (autohide ? 0 : SurfaceRegistry.barPixelMargin))
+                            bottom: isFill ? 0 : (barPosition === "top" ? 0 : (autohide ? 0 : SurfaceRegistry.barPixelMargin))
+                            left: isFill ? 0 : (barPosition === "right" ? 0 : (autohide ? 0 : SurfaceRegistry.barPixelMargin))
+                            right: isFill ? 0 : (barPosition === "left" ? 0 : (autohide ? 0 : SurfaceRegistry.barPixelMargin))
                         }
 
                         exclusiveZone: (!barConfigReady || autohide || shouldHideForRedact) ? 0 : barHeight

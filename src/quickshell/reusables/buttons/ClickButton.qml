@@ -19,6 +19,7 @@ Item {
     
     property int maxTextWidth: 0
     property int maxWidth: 0
+    property real contentSpacing: 8 // gap between icon and text
     property int contentAlignment: Qt.AlignHCenter
 
     readonly property bool hasContent: root.buttonText !== "" || root.subText !== "" || root.buttonIcon !== ""
@@ -120,7 +121,7 @@ Item {
                             return alignLeft ? root.horizontalPadding : (parent.width - width - root.horizontalPadding);
                         }
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
+                        spacing: root.contentSpacing
 
                         Text {
                             id: iconLabel
