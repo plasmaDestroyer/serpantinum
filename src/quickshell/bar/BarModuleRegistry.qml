@@ -253,6 +253,13 @@ QtObject {
                 }
             }
         },
+        "airdrop": {
+            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.airdrop", "AirDrop") : "AirDrop",
+            icon: "󰀃",
+            accent: "blue",
+            defaultVariant: "default",
+            face: "faces/airdrop/AirdropFace.qml"
+        },
         "timedate": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.name", "Time & date") : "Time & date",
             icon: "󰃰",
