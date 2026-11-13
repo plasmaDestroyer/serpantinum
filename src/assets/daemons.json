@@ -1,0 +1,14 @@
+{
+  "serpantinum-audio": {
+    "version": "0.4.1",
+    "sha256": "1ecd2cb33c041673c4801847044c53abcbdf57ee2d0a66e9003efd67f7f1187c"
+  },
+  "serpantinum-core": {
+    "version": "0.11.1",
+    "sha256": "a09967176bd0ccc3394823c494ad64b94c619193099e9d825a7047a4a8ecba06"
+  },
+  "serpantinum-gamma": {
+    "version": "0.7.1",
+    "sha256": "55e52fcb891f26c33795d7c84a8f8cb3a609f78a2682fc0ccbc0c1d6ca6baf7f"
+  }
+}

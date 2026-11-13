@@ -37,6 +37,7 @@ if [[ "${_parent##*/}" == "versions" ]]; then
     esac
 fi
 unset _src _parent _base
+export PATH="$TREE_ROOT/libexec:$BIN_DIR:$PATH"
 if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
@@ -356,7 +357,7 @@ stop_daemon() {
         pkill -KILL -f "quickshell.*$MAIN_QML" 2>/dev/null
     fi
     bash "$SERPANTINUM_DIR/scripts/gamma.sh" stop >/dev/null 2>&1
-    command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit >/dev/null 2>&1
+    timeout 5 serpantinum-core quit >/dev/null 2>&1 || true
     command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
     rm -f "$DAEMON_PID_FILE" 2>/dev/null
