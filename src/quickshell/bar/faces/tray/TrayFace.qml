@@ -209,8 +209,7 @@ BarFaceBase {
                     if (trayMouse.containsMouse) {
                         TrayMenuController.itemExited();
                     }
-                    let idStr = (modelData && modelData.id !== undefined && modelData.id !== null && String(modelData.id).length > 0) ? String(modelData.id) : String(index);
-                    if (TrayMenuController.activeItemId === idStr) {
+                    if (TrayMenuController.activeItem === modelData) {
                         TrayMenuController.hide();
                     }
                 }
@@ -229,14 +228,13 @@ BarFaceBase {
                     TrayMenuController.cancelHide();
                     let pt = root.anchorPointFor(trayIcon);
                     let scr = (barWindow && barWindow.screen) ? barWindow.screen : null;
-                    let idStr = (modelData && modelData.id !== undefined && modelData.id !== null && String(modelData.id).length > 0) ? String(modelData.id) : String(index);
                     let spanStart = barWindow ? (root.isVertical ? barWindow.currentBarMinY : barWindow.currentBarMinX) : 0;
                     let spanEnd = barWindow ? (root.isVertical ? barWindow.currentBarMaxY : barWindow.currentBarMaxX) : 0;
 
                     if (action === "toggle") {
-                        TrayMenuController.toggle(idStr, scr, pt.x, pt.y, root.isVertical && root.isRightBar, !root.isVertical && root.isBottomBar, root.isVertical, spanStart, spanEnd);
+                        TrayMenuController.toggle(modelData, scr, pt.x, pt.y, root.isVertical && root.isRightBar, !root.isVertical && root.isBottomBar, root.isVertical, spanStart, spanEnd);
                     } else {
-                        TrayMenuController.itemEntered(idStr, scr, pt.x, pt.y, root.isVertical && root.isRightBar, !root.isVertical && root.isBottomBar, root.isVertical, spanStart, spanEnd);
+                        TrayMenuController.itemEntered(modelData, scr, pt.x, pt.y, root.isVertical && root.isRightBar, !root.isVertical && root.isBottomBar, root.isVertical, spanStart, spanEnd);
                     }
                 }
 

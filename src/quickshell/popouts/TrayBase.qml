@@ -5,7 +5,6 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import Quickshell.Services.SystemTray
 import "../reusables"
 import "../"
 
@@ -65,7 +64,7 @@ PanelWindow {
     }
 
     property bool isVisible: TrayMenuController.isVisible
-    property string activeItemId: TrayMenuController.activeItemId
+    readonly property var activeItem: TrayMenuController.activeItem
     property real targetX: TrayMenuController.targetX
     property real targetY: TrayMenuController.targetY
     property bool alignRight: TrayMenuController.alignRight
@@ -166,35 +165,6 @@ PanelWindow {
     function closeMenu() {
         clearSubmenus();
         TrayMenuController.hide();
-    }
-
-    property var activeItem: {
-        if (!activeItemId && activeItemId !== 0) return null;
-        let list = SystemTray.items;
-        if (!list) return null;
-        let arr = list.values || list;
-        if (arr && arr.length !== undefined) {
-            for (let i = 0; i < arr.length; i++) {
-                let it = arr[i];
-                if (it && (String(it.id) === String(activeItemId) || String(i) === String(activeItemId))) {
-                    return it;
-                }
-            }
-        }
-        if (list.count !== undefined && typeof list.get === "function") {
-            for (let j = 0; j < list.count; j++) {
-                let it = list.get(j);
-                if (it && (String(it.id) === String(activeItemId) || String(j) === String(activeItemId))) {
-                    return it;
-                }
-            }
-        }
-        let num = parseInt(activeItemId);
-        if (!isNaN(num)) {
-            if (list.values && list.values[num]) return list.values[num];
-            if (list[num]) return list[num];
-        }
-        return null;
     }
 
     onActiveItemChanged: {
