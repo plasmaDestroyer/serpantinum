@@ -44,44 +44,13 @@ BarPillFaceBase {
 
     property real wavePhase: 0.8
 
+    // ponytail: step the phase once a second (like sysmon pills) instead of a per-frame
+    // infinite animation, which redrew every bar at monitor refresh rate while charging.
     Timer {
-        id: waveSettleTimer
-        interval: root.isCharging ? 30000 : 1800
-        repeat: false
-        onTriggered: {
-            if (!root.isActivelyCharging) waveAnimation.stop();
-        }
-    }
-
-    readonly property bool waveAllowed: root.visible && !root.isDesktop && !root.isChristmasStyle && root.batStyle !== "text" && (typeof batPill !== "undefined" && batPill ? (batPill.fillRatio > 0.0 && batPill.fillRatio < 1.0) : false)
-
-    NumberAnimation {
-        id: waveAnimation
-        target: root
-        property: "wavePhase"
-        from: 0
-        to: Math.PI * 2
-        duration: root.isCharging ? 1200 : 2200
-        loops: Animation.Infinite
-        running: root.waveAllowed && root.isActivelyCharging
-    }
-
-    onIsChargingChanged: {
-        if (isCharging && root.waveAllowed) {
-            waveAnimation.start();
-            waveSettleTimer.restart();
-        } else if (!isCharging) {
-            waveSettleTimer.restart();
-        }
-    }
-
-    onWaveAllowedChanged: {
-        if (!root.waveAllowed) {
-            waveAnimation.stop();
-            waveSettleTimer.stop();
-        } else if (root.isActivelyCharging) {
-            waveAnimation.start();
-        }
+        interval: 1000
+        repeat: true
+        running: root.visible && !root.isDesktop && !root.isChristmasStyle && root.batStyle !== "text" && root.isActivelyCharging && root.batCap > 0 && root.batCap < 100
+        onTriggered: root.wavePhase = (root.wavePhase + 0.9) % (Math.PI * 2)
     }
 
     property color batDynamicColor: {
@@ -203,12 +172,6 @@ BarPillFaceBase {
 
                 readonly property real maxWaveAmp: root.isCharging ? root.s(4.5) : root.s(2.5)
                 readonly property real waveAmp: (fillRatio < 0.99 && fillRatio > 0.01) ? maxWaveAmp * Math.sin(fillRatio * Math.PI) : 0
-                onFillRatioChanged: {
-                    if (root.visible && (!root.isDesktop) && fillRatio > 0.0 && fillRatio < 1.0) {
-                        if (!waveAnimation.running) waveAnimation.start();
-                        if (!root.isActivelyCharging) waveSettleTimer.restart();
-                    }
-                }
 
                 property color baseAccentColor: root.batDynamicColor
                 property color accentColor: batMouseArea.pressed ? Qt.darker(baseAccentColor, 1.15) : (batMouseArea.containsMouse ? Qt.lighter(baseAccentColor, 1.08) : baseAccentColor)
@@ -482,12 +445,6 @@ BarPillFaceBase {
                 readonly property real maxWaveAmp: root.isCharging ? root.s(4.5) : root.s(2.5)
                 readonly property real waveAmp: (fillRatio < 0.99 && fillRatio > 0.01) ? maxWaveAmp * Math.sin(fillRatio * Math.PI) : 0
 
-                onFillRatioChanged: {
-                    if (root.visible && (!root.isDesktop) && fillRatio > 0.0 && fillRatio < 1.0) {
-                        if (!waveAnimation.running) waveAnimation.start();
-                        if (!root.isActivelyCharging) waveSettleTimer.restart();
-                    }
-                }
 
                 Timer {
                     running: !root.skipIntroAnim && (!module || module.moduleActive) && root.showLayout && !batBtn.initAnimTrigger
