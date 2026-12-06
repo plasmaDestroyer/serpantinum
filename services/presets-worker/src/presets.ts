@@ -332,18 +332,16 @@ export async function getPreset(ctx: Ctx): Promise<Response> {
     const withComments = ctx.url.searchParams.get("comments") === "1";
     const key = detailCacheKey(ctx.params.id, withComments);
     const cache = caches.default;
-    const headers = {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": withComments ? "no-cache" : `public, max-age=${DETAIL_TTL}, stale-while-revalidate=300`,
-      Vary: "Authorization",
-    };
+    // local: only the worker's own cache may hold a detail (evicted on hide/report/delete);
+    // clients get no-store so a hidden preset is not served from browser or CDN caches.
+    const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Authorization" };
     const hit = await cache.match(key);
-    if (hit) return new Response(hit.body, { status: hit.status, headers: withComments ? headers : hit.headers });
+    if (hit) return new Response(hit.body, { status: hit.status, headers });
     const row = assertVisible(await loadRow(ctx.env, ctx.params.id), null);
     const detail = formatDetail(row, null, false);
     const body = JSON.stringify(withComments ? { ...detail, commentPage: await commentPage(ctx.env, row.id, Number.MAX_SAFE_INTEGER) } : detail);
     const stored = { ...headers, "Cache-Control": `public, max-age=${DETAIL_TTL}` };
-    ctx.ec.waitUntil(cache.put(key, new Response(body, { headers: withComments ? stored : headers })));
+    ctx.ec.waitUntil(cache.put(key, new Response(body, { headers: stored })));
     return new Response(body, { headers });
   }
   const hash = await sha256Hex(token);
