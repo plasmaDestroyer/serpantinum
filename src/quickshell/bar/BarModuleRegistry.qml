@@ -369,6 +369,12 @@ QtObject {
                     icon: "󰍛",
                     face: "faces/sysmon/SysMonFace.qml"
                 },
+                "pill": {
+                    id: "pill",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.sysmon.style.pill", "Legacy") : "Legacy",
+                    icon: "󰍛",
+                    face: "faces/sysmon/SysMonFace.qml"
+                },
                 "christmas": {
                     id: "christmas",
                     name: typeof I18n !== "undefined" ? I18n.t("guide.bar.sysmon.style.name.christmas", "Christmas") : "Christmas",
