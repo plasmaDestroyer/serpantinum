@@ -78,45 +78,5 @@ HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_STATE_HOME="$H/.local/state" bash -c 
 '
 assert_eq "after migrate_legacy without v2 version file, state is fresh not legacy" "fresh|" "$(run_state_and_version "$H")"
 
-MOCK_BIN="$TMP_ROOT/bin"
-PAYLOAD_FILE="$TMP_ROOT/payload.json"
-mkdir -p "$MOCK_BIN"
-cat <<'EOF' > "$MOCK_BIN/curl"
-#!/usr/bin/env bash
-while [[ "$#" -gt 0 ]]; do
-    if [[ "$1" == "-d" ]]; then
-        printf '%s' "$2" > "$MOCK_PAYLOAD_FILE"
-        exit 0
-    fi
-    shift
-done
-EOF
-chmod +x "$MOCK_BIN/curl"
-
-run_telemetry() {
-    rm -f "$PAYLOAD_FILE"
-    PATH="$MOCK_BIN:$PATH" MOCK_PAYLOAD_FILE="$PAYLOAD_FILE" \
-        bash "$REPO_ROOT/install/modules/telemetry.sh" \
-        --mode done \
-        --version "$1" \
-        --old-version "$2" \
-        --install-state "$3" \
-        --compositor "hyprland" \
-        --id "1033a555-8580-43ba-893a-07abbb58f633" \
-        --os "CachyOS" \
-        --enabled true
-    for _ in 1 2 3 4 5 6 7 8 9 10; do
-        [ -s "$PAYLOAD_FILE" ] && break
-        sleep 0.05
-    done
-    jq -r '.install_state + "|" + .old_version + "|" + .version' "$PAYLOAD_FILE"
-}
-
-assert_eq "telemetry strips 2.5.3 old_version on legacy" "legacy||2.5.3" "$(run_telemetry "2.5.3" "2.5.3" "legacy")"
-assert_eq "telemetry keeps 1.x old_version on legacy" "legacy|1.9.4|2.5.3" "$(run_telemetry "2.5.3" "1.9.4" "legacy")"
-assert_eq "telemetry strips old_version on fresh" "fresh||2.5.3" "$(run_telemetry "2.5.3" "2.5.3" "fresh")"
-assert_eq "telemetry preserves old_version on current update" "current|2.5.2|2.5.3" "$(run_telemetry "2.5.3" "2.5.2" "current")"
-assert_eq "telemetry preserves old_version on current reinstall" "current|2.5.3|2.5.3" "$(run_telemetry "2.5.3" "2.5.3" "current")"
-
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

@@ -248,37 +248,6 @@ UI_OS_FALLBACK="$(
 )"
 assert_eq "ui.sh falls back to single-quoted NAME" "Gentoo" "$UI_OS_FALLBACK"
 
-TEL_BIN="$TMP_ROOT/tel_bin"
-mkdir -p "$TEL_BIN"
-TEL_PAYLOAD="$TMP_ROOT/tel_payload.json"
-cat > "$TEL_BIN/curl" <<'EOF'
-#!/usr/bin/env bash
-while [[ "$#" -gt 0 ]]; do
-    if [[ "$1" == "-d" ]]; then
-        printf '%s' "$2" > "$MOCK_PAYLOAD_FILE"
-        exit 0
-    fi
-    shift
-done
-EOF
-chmod +x "$TEL_BIN/curl"
-
-PATH="$TEL_BIN:$PATH" MOCK_PAYLOAD_FILE="$TEL_PAYLOAD" OS_RELEASE_FILE="$TMP_ROOT/single-quoted" \
-    bash "$REPO_ROOT/install/modules/telemetry.sh" \
-    --mode init --version "2.5.4" --id "1033a555-8580-43ba-893a-07abbb58f633" --enabled true
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-    [ -s "$TEL_PAYLOAD" ] && break
-    sleep 0.05
-done
-assert_eq "telemetry.sh parses single-quoted PRETTY_NAME" "Gentoo Linux" "$(jq -r '.os' "$TEL_PAYLOAD")"
-
-rm -f "$TEL_PAYLOAD"
-PATH="$TEL_BIN:$PATH" MOCK_PAYLOAD_FILE="$TEL_PAYLOAD" OS_RELEASE_FILE="$TMP_ROOT/fedora-sq" \
-    bash "$REPO_ROOT/install/modules/telemetry.sh" \
-    --mode init --version "2.5.4" --id "1033a555-8580-43ba-893a-07abbb58f633" --enabled true
-sleep 0.2
-assert_fail "telemetry.sh skips single-quoted Fedora" test -s "$TEL_PAYLOAD"
-
 BOOT_BIN="$TMP_ROOT/boot_bin"
 mkdir -p "$BOOT_BIN"
 BOOT_LOG="$TMP_ROOT/boot.log"

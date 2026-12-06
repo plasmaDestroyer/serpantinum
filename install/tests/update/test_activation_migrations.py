@@ -1,13 +1,9 @@
-import http.server
 import json
 import os
 import shutil
-import socketserver
 import subprocess
 import sys
 import tempfile
-import threading
-import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -28,50 +24,12 @@ import status
 import test_stage_and_bootstrap as tsb
 
 
-class TelemetrySink:
-    def __init__(self):
-        self.payloads: list[dict] = []
-        outer = self
-
-        class Handler(http.server.BaseHTTPRequestHandler):
-            def log_message(self, fmt, *args):
-                return
-
-            def do_POST(self):
-                length = int(self.headers.get("Content-Length", "0"))
-                body = self.rfile.read(length)
-                try:
-                    outer.payloads.append(json.loads(body.decode("utf-8")))
-                except ValueError:
-                    outer.payloads.append({"raw": body.decode("utf-8", "replace")})
-                self.send_response(200)
-                self.end_headers()
-                self.wfile.write(b"ok")
-
-        class ReusableTCPServer(socketserver.ThreadingTCPServer):
-            allow_reuse_address = True
-
-        self._httpd = ReusableTCPServer(("127.0.0.1", 0), Handler)
-        self.url = f"http://127.0.0.1:{self._httpd.server_address[1]}/event"
-        self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
-
-    def __enter__(self) -> "TelemetrySink":
-        self._thread.start()
-        return self
-
-    def __exit__(self, exc_type, exc, tb) -> None:
-        self._httpd.shutdown()
-        self._httpd.server_close()
-        self._thread.join(timeout=2)
-
-
-def make_repo_with_telemetry(root: Path, version: str = "2.7.0", system_rev: int = 1) -> Path:
+def make_migration_repo(root: Path, version: str = "2.7.0", system_rev: int = 1) -> Path:
     repo = tsb.make_fixture_repo(root, version=version, system_rev=system_rev)
-    shutil.copy2(REPO / "install" / "modules" / "telemetry.sh", repo / "install" / "modules" / "telemetry.sh")
     shutil.copy2(REPO / "install" / "modules" / "os_release.sh", repo / "install" / "modules" / "os_release.sh")
     shutil.copy2(UPDATE_DIR / "migrate_lib.sh", repo / "src" / "scripts" / "update" / "migrate_lib.sh")
     tsb.run_git(repo, "add", "-A")
-    tsb.run_git(repo, "commit", "-m", "chore: add telemetry and migrate_lib")
+    tsb.run_git(repo, "commit", "-m", "chore: add migration fixture files")
     return repo
 
 
@@ -110,10 +68,10 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             os.environ["SERPANTINUM_OS_RELEASE"] = self._old_os_rel
         self._os_tmp.cleanup()
 
-    def test_activate_preserves_state_keys_and_confirm_sends_telemetry_once(self):
+    def test_activate_preserves_state_keys_and_confirms_without_telemetry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            repo = make_repo_with_telemetry(root, version="2.7.0", system_rev=1)
+            repo = make_migration_repo(root, version="2.7.0", system_rev=1)
             upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
             upaths.version_state_file.write_text(
                 'SERPANTINUM_VERSION="2.7.0"\n'
@@ -157,33 +115,19 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             act_data = activation.read_activation(upaths)
             self.assertEqual(act_data["started"], 1)
 
-            with TelemetrySink() as sink:
-                with mock.patch.dict(
-                    os.environ,
-                    {"SERPANTINUM_TELEMETRY_URL": sink.url, "OS_RELEASE_FILE": str(self._os_rel)},
-                ):
-                    self.assertEqual(activation.confirm(upaths), 0)
-                    deadline = time.monotonic() + 5.0
-                    while not sink.payloads and time.monotonic() < deadline:
-                        time.sleep(0.05)
-                    self.assertEqual(len(sink.payloads), 1)
-                    payload = sink.payloads[0]
-                    self.assertEqual(payload["type"], "done")
-                    self.assertEqual(payload["method"], "self")
-                    self.assertEqual(payload["version"], "2.7.1")
-                    self.assertEqual(payload["old_version"], "2.7.0")
-                    self.assertEqual(activation.confirm(upaths), 0)
-                    time.sleep(0.15)
-                    self.assertEqual(len(sink.payloads), 1)
+            self.assertEqual(activation.confirm(upaths), 0)
+            self.assertEqual(activation.confirm(upaths), 0)
+            log = upaths.log_file.read_text(encoding="utf-8")
+            self.assertEqual(log.count("telemetry script not found"), 1)
 
             self.assertIsNone(activation.read_activation(upaths))
             st = status.read_status(upaths.status_file)
             self.assertEqual(st["state"], "idle")
 
-    def test_started_threshold_and_no_telemetry_when_disabled_or_rollback(self):
+    def test_started_threshold_rolls_back(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            repo = make_repo_with_telemetry(root, version="2.7.0", system_rev=1)
+            repo = make_migration_repo(root, version="2.7.0", system_rev=1)
             upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
             upaths.version_state_file.write_text(
                 'SERPANTINUM_VERSION="2.7.0"\nENABLE_TELEMETRY="false"\nSERPANTINUM_SYSTEM_REV="1"\n',
@@ -203,11 +147,8 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             self.assertEqual(activation.preflight(upaths, qs_probe=False, ski_probe=False), "run")
             self.assertEqual(activation.post_activate(upaths), "ok")
 
-            with TelemetrySink() as sink:
-                with mock.patch.dict(os.environ, {"SERPANTINUM_TELEMETRY_URL": sink.url}):
-                    self.assertEqual(activation.preflight(upaths, qs_probe=False, ski_probe=False), "rollback")
-                    time.sleep(0.15)
-                    self.assertEqual(sink.payloads, [])
+            self.assertEqual(activation.preflight(upaths, qs_probe=False, ski_probe=False), "rollback")
+            self.assertNotIn("sent update telemetry", upaths.log_file.read_text(encoding="utf-8"))
 
             self.assertEqual(os.readlink(upaths.current_link), old_cur)
             self.assertEqual(upaths.blocked_file.read_text(encoding="utf-8").strip(), "2.7.1")
@@ -219,7 +160,7 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
     def test_system_tier_blocks_activation_until_satisfied(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            repo = make_repo_with_telemetry(root, version="2.7.0", system_rev=1)
+            repo = make_migration_repo(root, version="2.7.0", system_rev=1)
             upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
 
             (repo / "version.txt").write_text("2.8.0\n", encoding="utf-8")
@@ -237,7 +178,7 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
     def test_apply_restart_drops_tree_paths_inherited_from_another_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            repo = make_repo_with_telemetry(root, version="2.7.0", system_rev=1)
+            repo = make_migration_repo(root, version="2.7.0", system_rev=1)
             upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
             old_src = str(upaths.versions_dir / "2.6.9-0000000" / "src")
             inherited = {
@@ -260,7 +201,7 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
     def test_migrations_order_idempotency_backups_scope_and_failure_rollback(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            repo = make_repo_with_telemetry(root, version="2.7.0", system_rev=1)
+            repo = make_migration_repo(root, version="2.7.0", system_rev=1)
             upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
 
             upaths.config_dir.mkdir(parents=True, exist_ok=True)
@@ -347,7 +288,7 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
         daemon_path = REPO / "bin" / "serpantinumd"
         subprocess.check_call(["bash", "-n", str(daemon_path)])
         subprocess.check_call(["bash", "-n", str(UPDATE_DIR / "migrate_lib.sh")])
-        subprocess.check_call(["bash", "-n", str(REPO / "install" / "modules" / "telemetry.sh")])
+        self.assertFalse((REPO / "install" / "modules" / "telemetry.sh").exists())
         body = daemon_path.read_text(encoding="utf-8")
         self.assertIn("unset SERPANTINUM_DIR MAIN_QML", body)
         self.assertIn('exec "$BASE_DIR/current/bin/serpantinumd"', body)
