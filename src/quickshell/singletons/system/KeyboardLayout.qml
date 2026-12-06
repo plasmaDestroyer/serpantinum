@@ -122,7 +122,8 @@ RefCountedService {
     function applyLayoutName(name) {
         let raw = (name && name !== "null") ? String(name).trim() : "";
         let txt = raw !== "" ? raw : "US";
-        let shortCode = txt.substring(0, 2).toUpperCase();
+        let variant = txt.match(/\(([^)]*)\)/);
+        let shortCode = (variant ? variant[1] : txt).substring(0, 2).toUpperCase();
         root.layout = shortCode;
         root.fullLayout = raw !== "" ? raw : shortCode;
         root.ready = true;
