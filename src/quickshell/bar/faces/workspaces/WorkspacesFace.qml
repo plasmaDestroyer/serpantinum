@@ -75,9 +75,13 @@ BarFaceBase {
     property int workspaceCount: {
         let rev = Compositor.workspacesRevision;
         if (rev < 0) return 2;
-        let count = Compositor.workspaceCountFor(myOutput, baseWorkspaceCount);
-        if (blockSize > 0) count = Math.min(count, blockSize);
-        return Math.max(2, count);
+        if (blockSize <= 0) return Math.max(2, Compositor.workspaceCountFor(myOutput, baseWorkspaceCount));
+        // local: per-monitor blocks count slots relative to the block; workspaceCountFor uses
+        // absolute ids, so a block starting at 11 always filled up to blockSize.
+        let count = Math.max(baseWorkspaceCount, activeIndex + 1);
+        for (let i = count; i < blockSize; i++)
+            if (Compositor.isWorkspaceOccupied(myOutput, hyprBase + i)) count = i + 1;
+        return Math.max(2, Math.min(count, blockSize));
     }
 
     readonly property ListModel slotModel: ListModel {}
