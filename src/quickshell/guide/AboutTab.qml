@@ -10,6 +10,12 @@ import "../reusables"
 GuideTab {
     id: aboutTabRoot
 
+    function openLocalUpdate() {
+        let upd = "'\"$HOME/.local/bin/serp-update\" --interactive'";
+        let command = "if command -v kitty >/dev/null 2>&1; then kitty --hold bash -c " + upd + "; else ${TERM:-xterm} -hold -e bash -c " + upd + "; fi";
+        Quickshell.execDetached(["bash", "-c", command]);
+    }
+
     readonly property bool showUpdatePanel: Updater.state === "available"
         || Updater.state === "downloading"
         || Updater.state === "ready"
@@ -252,7 +258,7 @@ GuideTab {
                                 visible: Updater.state === "ready"
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: rootObj.s(38)
-                                buttonText: I18n.t("updater.about.restart_now") || "Restart now"
+                                buttonText: I18n.t("updater.about.update") || "Update"
                                 buttonIcon: "󰜉"
                                 accentColor: ThemeBackend.green
                                 baseColor: ThemeBackend.surface0
@@ -265,7 +271,7 @@ GuideTab {
                                 fillDuration: 900
 
                                 onTriggered: {
-                                    Updater.restartToUpdate();
+                                    aboutTabRoot.openLocalUpdate();
                                     rootObj.dismissHost();
                                 }
                             }
@@ -287,7 +293,7 @@ GuideTab {
                                 fillDuration: 900
 
                                 onTriggered: {
-                                    Updater.openTerminalUpdate();
+                                    aboutTabRoot.openLocalUpdate();
                                     rootObj.dismissHost();
                                 }
                             }
