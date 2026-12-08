@@ -61,9 +61,9 @@ FocusScope {
 
     property int horizontalAlignment: I18n.rtl ? TextInput.AlignRight : TextInput.AlignLeft
     property int charSlotWidth: -1
-    property int charSpacing: 1
+    property int charSpacing: 2
     property alias symbolSpacing: root.charSpacing
-    readonly property real dotSize: Math.round(root.implicitHeight * 0.50)
+    readonly property real dotSize: Math.round(root.implicitHeight * 0.44)
     readonly property real charSlotStep: charField.charSlotStep
     readonly property real scrollOffset: charField.scrollOffset
     property int activeShapeIdx: 0
@@ -799,7 +799,7 @@ FocusScope {
                     ShaderEffect {
                         id: charShape
                         anchors.centerIn: parent
-                        width: root.dotSize * 1.36
+                        width: root.dotSize * 1.53 // ponytail: 16*1.53 ≈ old 18*1.36 dot look
                         height: width
 
                         opacity: Math.max(0.0, Math.min(1.0, 1.0 - root.revealProgress))
