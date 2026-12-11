@@ -61,6 +61,7 @@ Singleton {
     }
 
     function start() {
+        return; // local: kill switch, updates go through serp-update (local commits on top)
         if (root._started) return;
         root._started = true;
         if (root.updateStateDir) {
@@ -271,6 +272,7 @@ Singleton {
     }
 
     function checkUpdate() {
+        return; // local: kill switch, see start()
         if (!root.engineScript) return;
         if (checkProc.running || stageProc.running) return;
         root.isChecking = true;
